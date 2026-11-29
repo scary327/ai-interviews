@@ -6,5 +6,5 @@ import java.nio.file.Path;
 import java.time.Duration;
 
 @ConfigurationProperties(prefix = "jwt")
-public record JwtProperties(Path privateKeyPath, Duration accessTtl) {
+public record JwtProperties(Path privateKeyPath, Duration accessTtl, Duration refreshTtl, boolean cookieSecure) {
 }
