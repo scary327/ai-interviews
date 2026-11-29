@@ -9,6 +9,7 @@
 export * from './createInterviewRequest';
 export * from './criterionScore';
 export * from './criterionScoreKey';
+export * from './extractResumeTextBody';
 export * from './interview';
 export * from './interviewLevel';
 export * from './interviewResult';
@@ -17,5 +18,6 @@ export * from './loginRequest';
 export * from './progress';
 export * from './progressPoint';
 export * from './registerRequest';
+export * from './resumeText';
 export * from './tokenResponse';
 export * from './user';
