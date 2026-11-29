@@ -129,6 +129,19 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Interview' }
 
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [ interviews ]
+      summary: Динамика баллов по завершённым собеседованиям
+      security: [ { bearer: [ ] } ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Progress' }
+
 components:
   securitySchemes:
     bearer:
@@ -232,3 +245,30 @@ components:
           enum: [technical_knowledge, practical_depth, communication, problem_solving]
         score: { type: integer, minimum: 0, maximum: 100 }
         comment: { type: string, minLength: 1, maxLength: 1000 }
+
+    Progress:
+      type: object
+      required: [points]
+      properties:
+        points:
+          type: array
+          description: Завершённые собеседования от старых к новым
+          items: { $ref: '#/components/schemas/ProgressPoint' }
+        averageScore:
+          type: [integer, 'null']
+          description: Средний балл, округлённый; null, если завершённых собеседований нет
+        bestScore:
+          type: [integer, 'null']
+        delta:
+          type: [integer, 'null']
+          description: Последний балл минус предыдущий; null, если собеседований меньше двух
+
+    ProgressPoint:
+      type: object
+      required: [interviewId, position, level, createdAt, score]
+      properties:
+        interviewId: { type: string, format: uuid }
+        position: { type: string }
+        level: { $ref: '#/components/schemas/InterviewLevel' }
+        createdAt: { type: string, format: date-time }
+        score: { type: integer, minimum: 0, maximum: 100 }

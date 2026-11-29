@@ -14,6 +14,8 @@ export * from './interviewLevel';
 export * from './interviewResult';
 export * from './interviewStatus';
 export * from './loginRequest';
+export * from './progress';
+export * from './progressPoint';
 export * from './registerRequest';
 export * from './tokenResponse';
 export * from './user';
