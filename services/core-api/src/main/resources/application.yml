@@ -20,6 +20,8 @@ server:
 jwt:
   private-key-path: ${JWT_PRIVATE_KEY_PATH}
   access-ttl: ${JWT_ACCESS_TTL:15m}
+  refresh-ttl: ${JWT_REFRESH_TTL:7d}
+  cookie-secure: ${JWT_COOKIE_SECURE:false}
 
 internal:
   api-token: ${INTERNAL_API_TOKEN:}
