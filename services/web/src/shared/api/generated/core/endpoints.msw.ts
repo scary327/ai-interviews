@@ -18,6 +18,7 @@ import {
   getExtractResumeTextResponseMock,
   getGetInterviewResponseMock,
   getGetMeResponseMock,
+  getGetProgressResponseMock,
   getListInterviewsResponseMock,
   getLoginResponseMock,
   getRefreshTokenResponseMock,
@@ -26,12 +27,13 @@ import {
 
 import type {
   Interview,
+  Progress,
   ResumeText,
   TokenResponse,
   User
 } from './model';
 
-export { getRegisterResponseMock, getLoginResponseMock, getRefreshTokenResponseMock, getGetMeResponseMock, getListInterviewsResponseMock, getCreateInterviewResponseMock, getExtractResumeTextResponseMock, getGetInterviewResponseMock } from './endpoints.faker';
+export { getRegisterResponseMock, getLoginResponseMock, getRefreshTokenResponseMock, getGetMeResponseMock, getListInterviewsResponseMock, getCreateInterviewResponseMock, getExtractResumeTextResponseMock, getGetInterviewResponseMock, getGetProgressResponseMock } from './endpoints.faker';
 
 
 export const getRegisterMockHandler = (overrideResponse?: TokenResponse | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<TokenResponse> | TokenResponse), options?: RequestHandlerOptions) => {
@@ -149,6 +151,18 @@ export const getGetInterviewMockHandler = (overrideResponse?: Interview | ((info
       })
   }, options)
 }
+
+export const getGetProgressMockHandler = (overrideResponse?: Progress | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Progress> | Progress), options?: RequestHandlerOptions) => {
+  return http.get('*/progress', async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetProgressResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getCoreApiMock = () => [
   getRegisterMockHandler(),
   getLoginMockHandler(),
@@ -159,5 +173,6 @@ export const getCoreApiMock = () => [
   getListInterviewsMockHandler(),
   getCreateInterviewMockHandler(),
   getExtractResumeTextMockHandler(),
-  getGetInterviewMockHandler()
+  getGetInterviewMockHandler(),
+  getGetProgressMockHandler()
 ]
