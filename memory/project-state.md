@@ -51,6 +51,13 @@ Sources: [Compose](../infra/docker-compose.yml),
 
 ## Known implementation gaps
 
+- Verified 2026-11-29: the result page displays stored criterion scores,
+  comments and recommendations as well as the summary and strengths/weaknesses.
+  The report prompt requests evidence from answers and concrete next steps;
+  prompt instructions do not by themselves verify real model quality.
+  Sources: [result view](../services/web/src/modules/interview/components/InterviewResultView.tsx),
+  [report prompt](../services/ai-service/app/prompts/report.md).
+
 - Contract/docs describe refresh/logout, and frontend calls `/api/auth/refresh`,
   but Java currently implements only auth register/login. Session restoration
   after page reload must not be assumed functional. This gap is not fixed.
