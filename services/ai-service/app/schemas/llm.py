@@ -47,6 +47,8 @@ def _without_prompt_tags(value: str) -> str:
 class PlanQuestion(BaseModel):
     text: Annotated[str, AfterValidator(_without_prompt_tags), _text(500)]
     topic: Annotated[str, AfterValidator(_without_prompt_tags), _text(100)]
+    goal: Annotated[str, _text(250)]
+    signals: list[Annotated[str, _text(150)]] = Field(min_length=1, max_length=3)
 
 
 class PlanOut(BaseModel):

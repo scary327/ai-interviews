@@ -1,4 +1,5 @@
 import asyncio
+import json
 import re
 from collections.abc import AsyncIterator, Callable, Sequence
 from typing import Any
@@ -21,7 +22,12 @@ def _tag(messages: Sequence[ChatMessage], name: str) -> str | None:
 def _plan(messages: Sequence[ChatMessage]) -> dict[str, Any]:
     return {
         "questions": [
-            {"text": f"Вопрос {i + 1}: расскажите о своём опыте с темой {i + 1}.", "topic": f"тема {i + 1}"}
+            {
+                "text": f"Вопрос {i + 1}: как бы вы применили тему {i + 1} на практике?",
+                "topic": f"тема {i + 1}",
+                "goal": f"Проверить понимание темы {i + 1}",
+                "signals": ["Приводит пример"],
+            }
             for i in range(PLAN_SIZE)
         ]
     }
@@ -67,7 +73,11 @@ class FakeProvider:
         return schema.model_validate(_ANSWERS[schema](messages))
 
     async def stream(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> AsyncIterator[str]:
-        question = _tag(messages, "question")
+        if messages[-1]["role"] == "user":
+            data = json.loads(messages[-1]["content"])
+            question = data["competency"]["text"]
+        else:
+            question = _tag(messages, "question")
         text = f"Понял, спасибо. {question}" if question else _GOODBYE
         for i, word in enumerate(text.split(" ")):
             await asyncio.sleep(0.05)
