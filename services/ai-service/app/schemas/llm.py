@@ -16,6 +16,15 @@ PLAN_SIZE = 8
 _PROMPT_TAGS = re.compile(
     r"<\s*/?\s*(question|answer|first_answer|follow_up|resume|vacancy)\b[^<>]*>", re.IGNORECASE
 )
+InterviewSkill = Literal[
+    "deep_dive",
+    "challenge_assumptions",
+    "practical_scenario",
+    "verify_claim",
+    "simplify",
+    "code_review",
+    "system_design",
+]
 
 
 def _cut_utf16(value: str, limit: int) -> str:
@@ -47,15 +56,21 @@ def _without_prompt_tags(value: str) -> str:
 class PlanQuestion(BaseModel):
     text: Annotated[str, AfterValidator(_without_prompt_tags), _text(500)]
     topic: Annotated[str, AfterValidator(_without_prompt_tags), _text(100)]
+    goal: Annotated[str, _text(250)]
+    signals: list[Annotated[str, _text(150)]] = Field(min_length=1, max_length=3)
+    opening_skill: Literal["practical_scenario", "code_review", "system_design"] = "practical_scenario"
 
 
 class PlanOut(BaseModel):
-    questions: list[PlanQuestion] = Field(min_length=PLAN_SIZE)
+    questions: list[PlanQuestion] = Field(min_length=PLAN_SIZE, max_length=PLAN_SIZE)
 
     @field_validator("questions")
     @classmethod
-    def keep_plan_size(cls, questions: list[PlanQuestion]) -> list[PlanQuestion]:
-        return questions[:PLAN_SIZE]
+    def distinct_goals(cls, questions: list[PlanQuestion]) -> list[PlanQuestion]:
+        goals = {tuple(re.findall(r"\w+", question.goal.casefold())) for question in questions}
+        if len(goals) != PLAN_SIZE or () in goals:
+            raise ValueError("each competency must have a distinct goal")
+        return questions
 
 
 class AnswerEvaluationOut(BaseModel):
@@ -63,6 +78,22 @@ class AnswerEvaluationOut(BaseModel):
     comment: Annotated[str, _text(1000)]
     needs_follow_up: bool
     follow_up_question: Annotated[str, AfterValidator(_without_prompt_tags), _text(500)]
+
+
+class Observation(BaseModel):
+    kind: Literal["claim", "demonstrated", "gap"]
+    evidence: Annotated[str, _text(200)]
+    summary: Annotated[str, _text(200)]
+
+
+class AdaptiveEvaluationOut(BaseModel):
+    score: int = Field(ge=0, le=100)
+    comment: Annotated[str, _text(300)]
+    answer_kind: Literal["strong", "partial", "abstract", "incorrect", "contradiction", "stuck", "skip"]
+    needs_follow_up: bool
+    observation: Observation | None = None
+    skill: InterviewSkill | None = None
+    focus: Annotated[str, _text(200)] | None = None
 
 
 class CriterionOut(BaseModel):
@@ -76,7 +107,7 @@ class ReportOut(BaseModel):
     strengths: Annotated[list[str], _items(10)]
     weaknesses: Annotated[list[str], _items(10)]
     criteria: list[CriterionOut]
-    recommendations: Annotated[list[str], _items(10)]
+    recommendations: Annotated[list[str], _items(5)]
 
     @field_validator("criteria")
     @classmethod

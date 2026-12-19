@@ -1,4 +1,6 @@
+import json
 import math
+from typing import Any
 
 from fastapi import HTTPException, status
 
@@ -6,6 +8,7 @@ from app.clients.core_api import CoreApiClient
 from app.llm.base import LLMProvider
 from app.schemas.evaluation import CriterionScore, EvaluationOut
 from app.schemas.llm import ReportOut
+from app.services.adaptive import ADAPTIVE_PLAN_VERSION
 from app.services.interviews import (
     History,
     Turn,
@@ -56,6 +59,10 @@ async def finish_interview(turn: Turn, core: CoreApiClient, llm: LLMProvider) ->
 
 
 def _transcript(history: History) -> str:
+    assert history.plan is not None
+    if history.plan.version == ADAPTIVE_PLAN_VERSION:
+        return _adaptive_transcript(history)
+
     evaluations = {e.message_id: e for e in history.evaluations}
     lines = ["План собеседования:"]
     lines += [f"{i + 1}. [{q['topic']}] {q['text']}" for i, q in enumerate(history.plan.questions)]
@@ -75,3 +82,31 @@ def _transcript(history: History) -> str:
         lines.append(f"Ответ: <answer>{candidate_text(message.text)}</answer>")
         lines.append(f"Оценка ответа: {evaluation.score}/100. {evaluation.comment}")
     return "\n".join(lines)
+
+
+def _adaptive_transcript(history: History) -> str:
+    assert history.plan is not None
+    answers_by_topic: dict[int, list[dict[str, Any]]] = {}
+    for evaluation, message, question in history.answered_turns():
+        answers_by_topic.setdefault(evaluation.question_index, []).append(
+            {
+                "question": question,
+                "answer": message.text,
+                "follow_up_no": evaluation.follow_up_no,
+                "score": evaluation.score,
+                "comment": evaluation.comment,
+            }
+        )
+    return json.dumps(
+        {
+            "competencies": [
+                {
+                    "topic": competency["topic"],
+                    "goal": competency["goal"],
+                    "answers": answers_by_topic.get(index, []),
+                }
+                for index, competency in enumerate(history.plan.questions)
+            ],
+        },
+        ensure_ascii=False,
+    )
