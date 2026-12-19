@@ -4,7 +4,12 @@ import { delay, http, HttpResponse } from "msw";
 import { getFinishInterviewResponseMock } from "../generated/ai/endpoints.msw";
 import { getLoginResponseMock } from "../generated/core/endpoints.msw";
 import { EvaluationCriterionKey } from "../generated/ai/model";
-import type { CreateInterviewRequest, Interview, SendMessageRequest } from "../index";
+import type {
+    CreateInterviewRequest,
+    Interview,
+    RegisterRequest,
+    SendMessageRequest
+} from "../index";
 import { createMessage, db, MOCK_QUESTIONS } from "./db";
 
 const CRITERION_KEYS = Object.values(EvaluationCriterionKey);
@@ -30,7 +35,10 @@ const authHandlers = [
     }),
     http.post("*/api/auth/register", async ({ request }) => {
         await delay();
-        const body = (await request.json()) as { email: string; name?: string };
+        const body = (await request.json()) as RegisterRequest;
+        if (body.pdConsent !== true) {
+            return HttpResponse.json({ detail: "Invalid request content." }, { status: 400 });
+        }
         db.user = { ...db.user, email: body.email, name: body.name };
         db.loggedIn = true;
         return HttpResponse.json(token(), { status: 201 });
@@ -42,7 +50,13 @@ const authHandlers = [
         db.loggedIn = false;
         return new HttpResponse(null, { status: 204 });
     }),
-    http.get("*/api/users/me", () => HttpResponse.json(db.user))
+    http.get("*/api/users/me", () => HttpResponse.json(db.user)),
+    http.delete("*/api/users/me", async () => {
+        await delay();
+        db.loggedIn = false;
+        db.interviews = [];
+        return new HttpResponse(null, { status: 204 });
+    })
 ];
 
 const interviewHandlers = [

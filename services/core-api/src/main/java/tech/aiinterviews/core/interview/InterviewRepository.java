@@ -21,6 +21,9 @@ public interface InterviewRepository extends JpaRepository<Interview, UUID> {
 	@EntityGraph(attributePaths = "result")
 	Optional<Interview> findWithResultById(UUID id);
 
+	@Query("select i.id from Interview i where i.user.id = :userId")
+	List<UUID> findIdsByUserId(UUID userId);
+
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Interview> findLockedById(UUID id);
 

@@ -1,6 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 
-import { setAccessToken, type TokenResponse, useLogin, useLogout, useRegister } from "@/shared/api";
+import {
+    setAccessToken,
+    type TokenResponse,
+    useDeleteMe,
+    useLogin,
+    useLogout,
+    useRegister
+} from "@/shared/api";
 
 /**
  * Обёртки над сгенерированными мутациями: кладут токен в сессию / чистят её.
@@ -20,6 +27,20 @@ export const useSignOut = () => {
         mutation: {
             // Выходим локально даже если запрос упал — токен в памяти всё равно бесполезен
             onSettled: () => {
+                setAccessToken(null);
+                queryClient.clear();
+            }
+        }
+    });
+};
+
+export const useDeleteAccount = (onDeleted: () => void) => {
+    const queryClient = useQueryClient();
+
+    return useDeleteMe({
+        mutation: {
+            onSuccess: () => {
+                onDeleted();
                 setAccessToken(null);
                 queryClient.clear();
             }

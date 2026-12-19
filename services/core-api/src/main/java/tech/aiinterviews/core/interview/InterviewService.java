@@ -33,7 +33,7 @@ public class InterviewService {
 	@Transactional
 	public InterviewResponse create(UUID userId, CreateInterviewRequest request) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Пользователь не найден"));
 		List<String> topics = request.topics() == null
 				? List.of()
 				: request.topics().stream().map(String::trim).distinct().toList();
@@ -118,7 +118,7 @@ public class InterviewService {
 	}
 
 	private static ResponseStatusException notFound() {
-		return new ResponseStatusException(HttpStatus.NOT_FOUND, "Interview not found");
+		return new ResponseStatusException(HttpStatus.NOT_FOUND, "Собеседование не найдено");
 	}
 
 }

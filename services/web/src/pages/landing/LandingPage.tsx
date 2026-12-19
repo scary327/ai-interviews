@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BrainCircuitIcon, ChartNoAxesColumnIcon, MessagesSquareIcon } from "lucide-react";
 
+import { LegalLinks } from "@/shared/components/LegalLinks";
 import { Logo } from "@/shared/components/Logo";
 import { ThemeToggle } from "@/shared/components/ThemeToggle";
 import { Button } from "@/shared/ui/button";
@@ -66,5 +67,7 @@ export const LandingPage = () => (
                 ))}
             </div>
         </main>
+
+        <LegalLinks />
     </div>
 );

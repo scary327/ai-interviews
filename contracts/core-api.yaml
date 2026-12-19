@@ -82,6 +82,19 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/User' }
+    delete:
+      operationId: deleteMe
+      tags: [users]
+      summary: Удалить аккаунт и все данные пользователя
+      description: |
+        Удаляет собеседования, результаты, резюме, вакансии, сессии и диалоги в ai-service.
+        Очищает refresh-cookie.
+      security: [{ bearer: [] }]
+      responses:
+        '204': { description: Удалено }
+        '401': { description: Нет или неверный токен }
+        '409': { description: В одном из собеседований идёт ответ интервьюера или отчёт — повторить позже }
+        '503': { description: ai-service недоступен или не ответил вовремя — аккаунт не удалён, повторить позже (повтор безопасен) }
 
   /interviews:
     get:
@@ -179,11 +192,14 @@ components:
   schemas:
     RegisterRequest:
       type: object
-      required: [email, password]
+      required: [email, password, pdConsent]
       properties:
-        email: { type: string, format: email }
-        password: { type: string, minLength: 8 }
-        name: { type: string }
+        email: { type: string, format: email, maxLength: 255 }
+        password: { type: string, minLength: 8, maxLength: 72, description: 'Не длиннее 72 байт в UTF-8' }
+        name: { type: string, maxLength: 255 }
+        pdConsent:
+          type: boolean
+          description: Согласие на обработку персональных данных. Должно быть true, иначе 400.
 
     LoginRequest:
       type: object

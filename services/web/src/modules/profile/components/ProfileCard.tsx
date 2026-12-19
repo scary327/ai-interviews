@@ -19,7 +19,7 @@ export const ProfileCard = () => {
         <Card>
             <CardHeader>
                 <CardTitle>Личные данные</CardTitle>
-                <CardDescription>Используются интервьюером, чтобы обращаться к вам</CardDescription>
+                <CardDescription>Указаны при регистрации</CardDescription>
             </CardHeader>
             <CardContent>
                 <FieldGroup>

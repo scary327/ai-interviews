@@ -12,7 +12,7 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
-@EnableConfigurationProperties(InternalProperties.class)
+@EnableConfigurationProperties({InternalProperties.class, AiServiceProperties.class})
 public class InternalSecurityConfig {
 
 	@Bean

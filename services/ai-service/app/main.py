@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import health, interviews
+from app.api import health, internal, interviews
 from app.clients.core_api import CoreApiClient
 from app.config import settings
 from app.db.lock import lock_engine
@@ -30,3 +30,4 @@ app = FastAPI(title="ai-service", version="0.1.0", lifespan=lifespan)
 
 app.include_router(health.router)
 app.include_router(interviews.router)
+app.include_router(internal.router)

@@ -7,8 +7,16 @@
  */
 
 export interface RegisterRequest {
+  /** @maxLength 255 */
   email: string;
-  /** @minLength 8 */
+  /**
+     * Не длиннее 72 байт в UTF-8
+     * @minLength 8
+     * @maxLength 72
+     */
   password: string;
+  /** @maxLength 255 */
   name?: string;
+  /** Согласие на обработку персональных данных. Должно быть true, иначе 400. */
+  pdConsent: boolean;
 }

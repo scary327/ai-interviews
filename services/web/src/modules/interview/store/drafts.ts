@@ -1,5 +1,5 @@
-import { useAtom } from "jotai";
-import { atomWithStorage } from "jotai/utils";
+import { useAtom, useSetAtom } from "jotai";
+import { atomWithStorage, RESET } from "jotai/utils";
 import { useCallback } from "react";
 
 /**
@@ -22,4 +22,10 @@ export const useDraft = (interviewId: string) => {
     );
 
     return [drafts[interviewId] ?? "", setDraft] as const;
+};
+
+/** Стирает все черновики — и в памяти, и в localStorage */
+export const useClearDrafts = () => {
+    const setDrafts = useSetAtom(draftsAtom);
+    return useCallback(() => setDrafts(RESET), [setDrafts]);
 };

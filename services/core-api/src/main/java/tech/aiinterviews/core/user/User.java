@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -25,13 +26,19 @@ public class User {
 
 	private String name;
 
+	private Instant pdConsentAt;
+
+	private String pdConsentVersion;
+
 	protected User() {
 	}
 
-	public User(String email, String password, String name) {
+	public User(String email, String password, String name, Instant pdConsentAt, String pdConsentVersion) {
 		this.email = email;
 		this.password = password;
 		this.name = name;
+		this.pdConsentAt = pdConsentAt;
+		this.pdConsentVersion = pdConsentVersion;
 	}
 
 	public UUID getId() {

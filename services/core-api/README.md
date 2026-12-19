@@ -44,7 +44,8 @@ core-api/
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | Postgres, схема `core` |
 | `JWT_PRIVATE_KEY_PATH` | приватный ключ RS256 |
 | `JWT_ACCESS_TTL` | время жизни access-токена |
-| `INTERNAL_API_TOKEN` | токен для вызовов от ai-service |
+| `INTERNAL_API_TOKEN` | токен для вызовов от ai-service и к нему |
+| `AI_SERVICE_URL` | внутренний адрес ai-service для удаления данных аккаунта, по умолчанию `http://localhost:8000` |
 
 ## Локальный запуск
 
