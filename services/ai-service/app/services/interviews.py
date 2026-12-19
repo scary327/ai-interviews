@@ -1,4 +1,4 @@
-from collections.abc import AsyncGenerator, AsyncIterator, Awaitable
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Iterator
 from dataclasses import dataclass
 from typing import Annotated, TypeVar
 from uuid import UUID
@@ -79,6 +79,15 @@ class History:
     messages: list[Message]
     plan: InterviewPlan | None
     evaluations: list[Evaluation]
+
+    def answered_turns(self) -> Iterator[tuple[Evaluation, Message, str]]:
+        evaluations = {evaluation.message_id: evaluation for evaluation in self.evaluations}
+        question = ""
+        for message in self.messages:
+            if message.role == "interviewer":
+                question = message.text
+            elif (evaluation := evaluations.get(message.id)) is not None:
+                yield evaluation, message, question
 
 
 async def list_messages(session: AsyncSession, interview_id: UUID) -> list[Message]:

@@ -5,7 +5,14 @@ from collections.abc import AsyncIterator, Callable, Sequence
 from typing import Any
 
 from app.llm.base import ChatMessage, M
-from app.schemas.llm import CRITERION_KEYS, PLAN_SIZE, AnswerEvaluationOut, PlanOut, ReportOut
+from app.schemas.llm import (
+    CRITERION_KEYS,
+    PLAN_SIZE,
+    AdaptiveEvaluationOut,
+    AnswerEvaluationOut,
+    PlanOut,
+    ReportOut,
+)
 
 _SHORT_ANSWER = 20
 _GOODBYE = "Спасибо, вопросы закончились. Нажмите «Завершить»."
@@ -43,6 +50,23 @@ def _evaluation(messages: Sequence[ChatMessage]) -> dict[str, Any]:
     }
 
 
+def _adaptive_evaluation(messages: Sequence[ChatMessage]) -> dict[str, Any]:
+    data = json.loads(messages[-1]["content"])
+    text = data["answer"].strip().casefold()
+    skipped = text in {"пропустить", "давайте дальше", "следующий вопрос"}
+    stuck = text.rstrip(".") == "не знаю"
+    short = len(text) < _SHORT_ANSWER
+    focuses = ("Рабочий пример", "Изменение условий")
+    depth = len(data["earlier_turns"])
+    return {
+        "score": 0 if skipped or stuck else 70,
+        "comment": "Тестовая оценка.",
+        "answer_kind": "skip" if skipped else "stuck" if stuck else "partial" if short else "strong",
+        "needs_follow_up": short and not skipped and depth < len(focuses),
+        "focus": focuses[depth] if depth < len(focuses) else None,
+    }
+
+
 def _report(messages: Sequence[ChatMessage]) -> dict[str, Any]:
     return {
         "summary": "Уверенные ответы по основным темам.",
@@ -59,6 +83,7 @@ def _report(messages: Sequence[ChatMessage]) -> dict[str, Any]:
 _ANSWERS: dict[type, Callable[[Sequence[ChatMessage]], dict[str, Any]]] = {
     PlanOut: _plan,
     AnswerEvaluationOut: _evaluation,
+    AdaptiveEvaluationOut: _adaptive_evaluation,
     ReportOut: _report,
 }
 
@@ -75,7 +100,13 @@ class FakeProvider:
     async def stream(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> AsyncIterator[str]:
         if messages[-1]["role"] == "user":
             data = json.loads(messages[-1]["content"])
-            question = data["competency"]["text"]
+            if data["action"] == "follow_up":
+                question = {
+                    "Рабочий пример": "Приведите короткий пример из практики.",
+                    "Изменение условий": "Что изменится при росте нагрузки?",
+                }.get(data["focus"], "Как бы вы проверили этот случай?")
+            else:
+                question = data["competency"]["text"] if data["competency"] else None
         else:
             question = _tag(messages, "question")
         text = f"Понял, спасибо. {question}" if question else _GOODBYE

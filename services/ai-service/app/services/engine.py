@@ -1,7 +1,6 @@
 import json
 from collections.abc import AsyncIterator
-from dataclasses import dataclass
-from typing import Literal
+from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -13,7 +12,18 @@ from app.db.models import Evaluation, InterviewPlan, Message
 from app.db.session import SessionFactory
 from app.llm.base import ChatMessage, LLMProvider
 from app.llm.errors import LLMError
-from app.schemas.llm import AnswerEvaluationOut, PlanOut
+from app.schemas.llm import AdaptiveEvaluationOut, AnswerEvaluationOut, PlanOut
+from app.services.adaptive import (
+    ADAPTIVE_PLAN_VERSION,
+    Decision,
+    NextQuestion,
+    Position,
+    answer_context,
+    choose_next,
+    memory,
+    opening_question,
+    stored_analysis,
+)
 from app.services.interviews import (
     History,
     Turn,
@@ -26,20 +36,22 @@ from app.services.interviews import (
 )
 from app.services.prompts import render
 
-Decision = Literal["follow_up", "next", "finish"]
-
 RESEND_ANSWER = "отправьте ответ ещё раз"
 _CONTEXT_MESSAGES = 6
-_ADAPTIVE_PLAN_VERSION = 2
 _PLAN_TOKENS = 3000
 _EVALUATION_TOKENS = 400
+_ADAPTIVE_EVALUATION_TOKENS = 650
 _REPLY_TOKENS = 400
 
-
-@dataclass
-class Position:
-    question_index: int
-    follow_up_no: int
+_SKILL_TEMPLATES = {
+    "deep_dive": "skills/deep_dive",
+    "challenge_assumptions": "skills/challenge_assumptions",
+    "practical_scenario": "skills/practical_scenario",
+    "verify_claim": "skills/verify_claim",
+    "simplify": "skills/simplify",
+    "code_review": "skills/code_review",
+    "system_design": "skills/system_design",
+}
 
 
 def current_position(history: History) -> Position | None:
@@ -47,7 +59,7 @@ def current_position(history: History) -> Position | None:
         return Position(0, 0)
     last = history.evaluations[-1]
     if last.decision == "follow_up":
-        return Position(last.question_index, 1)
+        return Position(last.question_index, last.follow_up_no + 1)
     if last.decision == "next":
         return Position(last.question_index + 1, 0)
     return None
@@ -81,11 +93,15 @@ async def take_turn(
     if plan is None:
         new_plan = plan = await _create_plan(turn.interview_id, text, values, core, llm)
     questions = [q["text"] for q in plan.questions]
+    adaptive = plan.version == ADAPTIVE_PLAN_VERSION
 
     if not history.messages:
         evaluation = None
-        if plan.version == _ADAPTIVE_PLAN_VERSION:
-            messages = _adaptive_reply(history, text, values, "start", plan.questions[0])
+        if adaptive:
+            competency = plan.questions[0]
+            messages = _adaptive_reply(
+                history, text, values, "start", competency, opening_question(competency), 0
+            )
         else:
             instruction = (
                 "Кандидат представился. Поприветствуй его, одним предложением отреагируй на рассказ "
@@ -99,8 +115,26 @@ async def take_turn(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Вопросы закончились — нажмите «Завершить», чтобы получить отчёт",
             )
-        answer = await _evaluate(text, position, questions, history, values, llm)
-        decision = decide(answer, position, history, len(questions))
+        if adaptive:
+            answer = await _evaluate_adaptive(
+                text, position, plan.questions[position.question_index], history, values, llm
+            )
+            choice = choose_next(answer, position, history)
+            decision = choice.decision
+            next_index = position.question_index + (decision == "next")
+            competency = None if decision == "finish" else plan.questions[next_index]
+            messages = _adaptive_reply(
+                history, text, values, decision, competency, choice, next_index
+            )
+            analysis = stored_analysis(answer, choice, text)
+            follow_up_question = None
+        else:
+            answer = await _evaluate(text, position, questions, history, values, llm)
+            decision = decide(answer, position, history, len(questions))
+            instruction = _instruction(decision, answer, position, questions)
+            messages = _reply_messages(history, text, instruction, values)
+            analysis = None
+            follow_up_question = answer.follow_up_question if decision == "follow_up" else None
         evaluation = Evaluation(
             interview_id=turn.interview_id,
             question_index=position.question_index,
@@ -108,10 +142,9 @@ async def take_turn(
             score=answer.score,
             comment=answer.comment,
             decision=decision,
-            follow_up_question=answer.follow_up_question if decision == "follow_up" else None,
+            follow_up_question=follow_up_question,
+            analysis=analysis,
         )
-        instruction = _instruction(decision, answer, position, questions)
-        messages = _reply_messages(history, text, instruction, values)
 
     await _save_answer(turn, text, evaluation)
     turn.reply = llm.stream(messages, max_tokens=_REPLY_TOKENS)
@@ -146,7 +179,7 @@ async def _create_plan(
     )
     return InterviewPlan(
         interview_id=interview_id,
-        version=_ADAPTIVE_PLAN_VERSION,
+        version=ADAPTIVE_PLAN_VERSION,
         questions=[q.model_dump() for q in out.questions],
     )
 
@@ -182,6 +215,35 @@ async def _evaluate(
             ],
             schema=AnswerEvaluationOut,
             max_tokens=_EVALUATION_TOKENS,
+        ),
+        RESEND_ANSWER,
+    )
+
+
+async def _evaluate_adaptive(
+    text: str,
+    position: Position,
+    competency: dict[str, Any],
+    history: History,
+    values: dict[str, str],
+    llm: LLMProvider,
+) -> AdaptiveEvaluationOut:
+    data = {
+        "interview": values,
+        "competency": competency,
+        "question": history.messages[-1].text,
+        "earlier_turns": answer_context(history, position),
+        "memory": memory(history, competency, text, position.question_index),
+        "answer": text,
+    }
+    return await llm_call(
+        llm.complete_json(
+            [
+                {"role": "system", "content": render("adaptive_evaluate")},
+                {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+            ],
+            schema=AdaptiveEvaluationOut,
+            max_tokens=_ADAPTIVE_EVALUATION_TOKENS,
         ),
         RESEND_ANSWER,
     )
@@ -234,16 +296,31 @@ def _adaptive_reply(
     text: str,
     values: dict[str, str],
     action: str,
-    competency: dict,
+    competency: dict[str, Any] | None,
+    choice: NextQuestion,
+    question_index: int,
 ) -> list[ChatMessage]:
     dialogue = [
         {"role": message.role, "text": message.text}
         for message in history.messages[-_CONTEXT_MESSAGES:]
     ]
     dialogue.append({"role": "candidate", "text": text})
-    data = {"action": action, "interview": values, "competency": competency, "dialogue": dialogue}
+    system_prompt = render("adaptive_interviewer")
+    if choice.skill is not None:
+        system_prompt += "\n\n" + render(_SKILL_TEMPLATES[choice.skill])
+    data = {
+        "action": action,
+        "interview": values,
+        "competency": (
+            {key: competency[key] for key in ("topic", "goal", "text")} if competency else None
+        ),
+        "dialogue": dialogue,
+        "focus": choice.focus,
+        "difficulty": choice.difficulty,
+        "memory": memory(history, competency, text, question_index) if competency else None,
+    }
     return [
-        {"role": "system", "content": render("adaptive_interviewer")},
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
     ]
 
