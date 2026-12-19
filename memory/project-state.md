@@ -2,6 +2,19 @@
 
 Verified: 2026-11-16. Implementation snapshot; recheck linked code when it changes.
 
+## Adaptive interviews
+
+- Verified 2026-12-19 with a stub provider and isolated PostgreSQL. New v2 plans
+  derive eight competencies from the interview context and candidate introduction.
+  The engine evaluates the actual question, restores observations from saved
+  turns and allows up to two follow-ups per competency and four in total.
+  Existing v1 plans resume with their original length and rules.
+  Sources: [engine](../services/ai-service/app/services/engine.py),
+  [strategy](../services/ai-service/app/services/adaptive.py),
+  [flow tests](../services/ai-service/tests/test_interview_flow.py).
+- Migration [0004](../services/ai-service/migrations/versions/0004_adaptive_interview_plans.py)
+  defaults existing plans to v1 and refuses downgrade with adaptive data.
+
 ## Full-stack startup
 
 - Root `make up` uses `infra/docker-compose.yml` and root `.env`, builds three
@@ -64,9 +77,8 @@ Sources: [Compose](../infra/docker-compose.yml),
   Sources: [contract](../contracts/core-api.yaml),
   [AuthController](../services/core-api/src/main/java/tech/aiinterviews/core/auth/AuthController.java),
   [session.ts](../services/web/src/shared/api/session.ts).
-- Frontend has Vitest tests; see [package.json](../services/web/package.json).
-  At verification, core-api had no `src/test`; ai-service had no test directory
-  or pytest configuration in [pyproject.toml](../services/ai-service/pyproject.toml).
-  Successful Maven `package` does not imply backend behavioral test coverage.
+- Frontend has Vitest tests and AI service has unittest coverage for interview flows.
+  Sources: [web package.json](../services/web/package.json),
+  [AI tests](../services/ai-service/tests).
 - [Architecture](../docs/architecture.md) and [ADRs](../docs/adr/) include intended
   capabilities. Confirm endpoint availability in implementation and runtime checks.

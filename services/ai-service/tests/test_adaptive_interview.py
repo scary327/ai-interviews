@@ -2,6 +2,8 @@ import json
 import unittest
 from uuid import uuid4
 
+from pydantic import ValidationError
+
 from app.clients.core_api import InterviewContext
 from app.db.models import Evaluation, InterviewPlan, Message
 from app.llm.fake import FakeProvider
@@ -23,6 +25,8 @@ class AdaptivePlanTests(unittest.IsolatedAsyncioTestCase):
         plan = await FakeProvider().complete_json(messages, schema=PlanOut, max_tokens=3000)
         self.assertEqual(len(plan.questions), PLAN_SIZE)
         self.assertTrue(all(question.goal and question.signals for question in plan.questions))
+        with self.assertRaises(ValidationError):
+            PlanOut(questions=[plan.questions[0]] * PLAN_SIZE)
 
     def test_first_reply_uses_current_introduction_or_neutral_question(self) -> None:
         history = History([], None, [])

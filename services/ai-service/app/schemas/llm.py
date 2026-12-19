@@ -62,12 +62,15 @@ class PlanQuestion(BaseModel):
 
 
 class PlanOut(BaseModel):
-    questions: list[PlanQuestion] = Field(min_length=PLAN_SIZE)
+    questions: list[PlanQuestion] = Field(min_length=PLAN_SIZE, max_length=PLAN_SIZE)
 
     @field_validator("questions")
     @classmethod
-    def keep_plan_size(cls, questions: list[PlanQuestion]) -> list[PlanQuestion]:
-        return questions[:PLAN_SIZE]
+    def distinct_goals(cls, questions: list[PlanQuestion]) -> list[PlanQuestion]:
+        goals = {tuple(re.findall(r"\w+", question.goal.casefold())) for question in questions}
+        if len(goals) != PLAN_SIZE or () in goals:
+            raise ValueError("each competency must have a distinct goal")
+        return questions
 
 
 class AnswerEvaluationOut(BaseModel):
@@ -104,7 +107,7 @@ class ReportOut(BaseModel):
     strengths: Annotated[list[str], _items(10)]
     weaknesses: Annotated[list[str], _items(10)]
     criteria: list[CriterionOut]
-    recommendations: Annotated[list[str], _items(10)]
+    recommendations: Annotated[list[str], _items(5)]
 
     @field_validator("criteria")
     @classmethod

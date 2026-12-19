@@ -16,8 +16,8 @@
 - Restore state from plans, messages and evaluations. Preserve per-interview
   advisory locks, incomplete-answer rollback and safe retry after failure.
   Repeated finish returns the saved result.
-- Current flow: eight questions (older five-question plans run to their own length),
-  at most one follow-up per question; engine controls
+- New plans use v2 with eight competencies, up to two follow-ups per competency and up to four total.
+  Keep v1 transition rules and the saved plan length for existing interviews. The engine controls
   transitions. Final report has four criteria and a half-up rounded average.
   Coordinate rule changes with schemas/contracts and check boundary behavior.
 - `fake` produces canned questions/evaluations, not real model verification.
@@ -26,10 +26,9 @@
 
 ## Verification
 
-From this directory: `uv sync --frozen`, then
-`uv run python -m compileall -q app migrations` for syntax. As of 2026-11-16,
-there is no test directory or pytest dependency; do not claim pytest passed.
-Add targeted checks with a stub LLM for substantial logic changes, without network costs.
+From this directory, run `uv sync --frozen`, `uv run python -m compileall -q app migrations` and
+`uv run python -m unittest discover -s tests`. Enable the database scenarios with
+`AI_INTERVIEW_TEST_DB=1` and a migrated isolated database. Use a stub LLM for targeted checks.
 
 `uv run alembic upgrade head` requires configured environment/database and mutates
 the DB. For Compose startup, check migrations and `GET http://localhost/ai/health`;

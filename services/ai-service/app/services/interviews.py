@@ -63,9 +63,7 @@ async def interview_turn(interview: OwnedInterview) -> AsyncIterator[Turn]:
         finally:
             try:
                 if not turn.completed and turn.candidate_message_id is not None:
-                    async with SessionFactory() as session:
-                        await session.execute(delete(Message).where(Message.id == turn.candidate_message_id))
-                        await session.commit()
+                    await drop_unanswered(turn.interview_id, candidate_message_id=turn.candidate_message_id)
             finally:
                 if turn.reply is not None:
                     await turn.reply.aclose()
@@ -99,7 +97,7 @@ async def list_messages(session: AsyncSession, interview_id: UUID) -> list[Messa
     return list(result)
 
 
-async def drop_unanswered(interview_id: UUID) -> None:
+async def drop_unanswered(interview_id: UUID, *, candidate_message_id: UUID | None = None) -> None:
     async with SessionFactory() as session:
         last = await session.scalar(
             select(Message)
@@ -107,7 +105,11 @@ async def drop_unanswered(interview_id: UUID) -> None:
             .order_by(Message.created_at.desc(), Message.id.desc())
             .limit(1)
         )
-        if last is not None and last.role == "candidate":
+        if (
+            last is not None
+            and last.role == "candidate"
+            and (candidate_message_id is None or last.id == candidate_message_id)
+        ):
             await session.delete(last)
             await session.commit()
 
