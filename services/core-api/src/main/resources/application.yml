@@ -5,6 +5,9 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+  mvc:
+    problemdetails:
+      enabled: true
   servlet:
     multipart:
       max-file-size: 5MB
@@ -25,3 +28,6 @@ jwt:
 
 internal:
   api-token: ${INTERNAL_API_TOKEN:}
+
+ai-service:
+  url: ${AI_SERVICE_URL:http://localhost:8000}

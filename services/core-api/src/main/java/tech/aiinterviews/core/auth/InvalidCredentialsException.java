@@ -6,6 +6,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class InvalidCredentialsException extends ResponseStatusException {
 
     public InvalidCredentialsException() {
-        super(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        super(HttpStatus.UNAUTHORIZED, "Неверный email или пароль");
     }
 }

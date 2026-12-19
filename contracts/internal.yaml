@@ -83,6 +83,33 @@ paths:
         '404': { description: Собеседование не найдено }
         '409': { description: Диалог не начинался (статус CREATED) }
 
+  /interviews/delete:
+    servers:
+      - url: http://ai-service:8000/internal
+    post:
+      operationId: internalDeleteInterviews
+      tags: [internal]
+      summary: (core-api → ai-service) Удалить диалоги, оценки и планы собеседований
+      description: |
+        Вызывается при удалении аккаунта до удаления данных в core-api. Пустой список — 204.
+        Если по одному из собеседований идёт ход или отчёт — 409, ничего не удалено.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [interviewIds]
+              properties:
+                interviewIds:
+                  type: array
+                  items: { type: string, format: uuid }
+      responses:
+        '204': { description: Удалено }
+        '401': { description: Нет или неверный X-Internal-Token }
+        '409': { description: Собеседование занято — повторить позже }
+        '422': { description: Невалидное тело }
+
 components:
   securitySchemes:
     internalToken:

@@ -104,6 +104,16 @@ export const getGetMeMockHandler = (overrideResponse?: User | ((info: Parameters
   }, options)
 }
 
+export const getDeleteMeMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete('*/users/me', async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
 export const getListInterviewsMockHandler = (overrideResponse?: Interview[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Interview[]> | Interview[]), options?: RequestHandlerOptions) => {
   return http.get('*/interviews', async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 
@@ -170,6 +180,7 @@ export const getCoreApiMock = () => [
   getLogoutMockHandler(),
   getGetJwksMockHandler(),
   getGetMeMockHandler(),
+  getDeleteMeMockHandler(),
   getListInterviewsMockHandler(),
   getCreateInterviewMockHandler(),
   getExtractResumeTextMockHandler(),

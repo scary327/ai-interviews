@@ -512,6 +512,74 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Err
 
 
 /**
+ * Удаляет собеседования, результаты, резюме, вакансии, сессии и диалоги в ai-service.
+ * Очищает refresh-cookie.
+ * @summary Удалить аккаунт и все данные пользователя
+ */
+export const deleteMe = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return coreHttp<void>(
+      {url: `/users/me`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getDeleteMeMutationKey = () => ['deleteMe'] as const;
+
+export const getDeleteMeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMe>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMe>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteMeMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMe>>, void> = () => {
+
+
+          return  deleteMe()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMe>>>
+
+    export type DeleteMeMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Удалить аккаунт и все данные пользователя
+ */
+export const useDeleteMe = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMe>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMe>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteMeMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary История собеседований пользователя
  */
 export const listInterviews = (

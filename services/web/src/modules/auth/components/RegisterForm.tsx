@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import { getErrorMessage } from "@/shared/lib/errors";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+import { Checkbox } from "@/shared/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { Spinner } from "@/shared/ui/spinner";
@@ -31,12 +32,12 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
     const signUp = useSignUp();
     const form = useForm<RegisterValues>({
         resolver: zodResolver(registerSchema),
-        defaultValues: { name: "", email: "", password: "", confirmPassword: "" }
+        defaultValues: { name: "", email: "", password: "", confirmPassword: "", pdConsent: false }
     });
     const { errors } = form.formState;
 
-    const onSubmit = form.handleSubmit(({ name, email, password }) =>
-        signUp.mutate({ data: { name, email, password } }, { onSuccess })
+    const onSubmit = form.handleSubmit(({ name, email, password, pdConsent }) =>
+        signUp.mutate({ data: { name, email, password, pdConsent } }, { onSuccess })
     );
 
     return (
@@ -60,6 +61,47 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                         <FieldError errors={[errors[name]]} />
                     </Field>
                 ))}
+
+                <Controller
+                    control={form.control}
+                    name="pdConsent"
+                    render={({ field, fieldState }) => (
+                        <Field orientation="horizontal" data-invalid={fieldState.invalid}>
+                            <Checkbox
+                                id="pdConsent"
+                                checked={field.value}
+                                onCheckedChange={(checked) => field.onChange(checked === true)}
+                                onBlur={field.onBlur}
+                                aria-invalid={fieldState.invalid}
+                            />
+                            <div className="space-y-1">
+                                <FieldLabel htmlFor="pdConsent" className="font-normal">
+                                    Даю согласие на обработку персональных данных
+                                </FieldLabel>
+                                <p className="text-xs text-muted-foreground">
+                                    <a
+                                        href="/consent"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="underline"
+                                    >
+                                        Текст согласия
+                                    </a>
+                                    {" · "}
+                                    <a
+                                        href="/privacy"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="underline"
+                                    >
+                                        Политика обработки
+                                    </a>
+                                </p>
+                                <FieldError errors={[fieldState.error]} />
+                            </div>
+                        </Field>
+                    )}
+                />
 
                 <Button type="submit" disabled={signUp.isPending}>
                     {signUp.isPending && <Spinner />}

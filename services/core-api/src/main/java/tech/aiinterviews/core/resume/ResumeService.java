@@ -25,7 +25,7 @@ public class ResumeService {
 
 	public ResumeText extract(UUID userId, MultipartFile file) {
 		User user = userRepository.findById(userId)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Пользователь не найден"));
 		String text = anonymizer.anonymize(extractor.extract(read(file)), user.getName());
 		if (text.isEmpty()) {
 			throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "No readable text in the file");

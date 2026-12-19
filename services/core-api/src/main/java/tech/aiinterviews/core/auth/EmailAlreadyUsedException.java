@@ -6,6 +6,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class EmailAlreadyUsedException extends ResponseStatusException {
 
     public EmailAlreadyUsedException() {
-        super(HttpStatus.CONFLICT, "Email already registered");
+        super(HttpStatus.CONFLICT, "Этот email уже зарегистрирован");
     }
 }

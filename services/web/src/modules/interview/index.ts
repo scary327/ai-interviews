@@ -7,3 +7,4 @@ export { InterviewStats } from "./components/InterviewStats";
 export { InterviewStatusBadge } from "./components/InterviewStatusBadge";
 export { InterviewTranscript } from "./components/InterviewTranscript";
 export { LEVEL_LABELS, STATUS_LABELS } from "./constants";
+export { useClearDrafts } from "./store/drafts";

@@ -1,9 +1,10 @@
+import hmac
 import json
 from typing import Annotated
 from uuid import UUID
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import PyJWKClientConnectionError, PyJWKSetError, PyJWTError
 
@@ -48,3 +49,9 @@ def current_user_id(
 
 
 CurrentUserId = Annotated[UUID, Depends(current_user_id)]
+
+
+def internal_caller(x_internal_token: Annotated[str | None, Header()] = None) -> None:
+    expected = settings.internal_api_token.encode()
+    if x_internal_token is None or not hmac.compare_digest(x_internal_token.encode(), expected):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)

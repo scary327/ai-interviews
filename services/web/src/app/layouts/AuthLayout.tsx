@@ -1,5 +1,6 @@
 import { Link, Outlet } from "@tanstack/react-router";
 
+import { LegalLinks } from "@/shared/components/LegalLinks";
 import { Logo } from "@/shared/components/Logo";
 import { ThemeToggle } from "@/shared/components/ThemeToggle";
 
@@ -17,5 +18,6 @@ export const AuthLayout = () => (
                 <Outlet />
             </div>
         </main>
+        <LegalLinks />
     </div>
 );

@@ -105,6 +105,6 @@ ai-service/
 | `DB_URL` | обязательная; Postgres, `postgresql+asyncpg://…`, схема `ai` |
 | `CORE_API_URL` | внутренний адрес core-api, по умолчанию `http://localhost:8080` |
 | `JWKS_URL` | обязательная; откуда брать публичный ключ |
-| `INTERNAL_API_TOKEN` | обязательная; токен для вызова `/internal/*` |
+| `INTERNAL_API_TOKEN` | обязательная; токен для вызова `/internal/*` core-api и проверки вызовов к своему `/internal/*` |
 
 API: [contracts/ai-service.yaml](../../contracts/ai-service.yaml)

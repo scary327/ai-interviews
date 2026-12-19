@@ -26,6 +26,7 @@ services:
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt_private_key
       JWT_ACCESS_TTL: ${JWT_ACCESS_TTL}
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      AI_SERVICE_URL: http://ai-service:8000
     secrets:
       - jwt_private_key
     depends_on:

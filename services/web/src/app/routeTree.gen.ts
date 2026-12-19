@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from "./routes/__root"
 import { Route as IndexRouteImport } from "./routes/index"
 import { Route as AppRouteImport } from "./routes/_app"
 import { Route as GuestRouteImport } from "./routes/_guest"
+import { Route as ConsentRouteImport } from "./routes/consent"
+import { Route as PrivacyRouteImport } from "./routes/privacy"
 import { Route as AppDashboardRouteImport } from "./routes/_app/dashboard"
 import { Route as AppProfileRouteImport } from "./routes/_app/profile"
 import { Route as GuestLoginRouteImport } from "./routes/_guest/login"
@@ -32,6 +34,16 @@ const AppRoute = AppRouteImport.update({
 } as any)
 const GuestRoute = GuestRouteImport.update({
   id: "/_guest",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsentRoute = ConsentRouteImport.update({
+  id: "/consent",
+  path: "/consent",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: "/privacy",
+  path: "/privacy",
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
@@ -79,6 +91,8 @@ const AppInterviewsInterviewIdResultRoute =
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
+  "/consent": typeof ConsentRoute
+  "/privacy": typeof PrivacyRoute
   "/dashboard": typeof AppDashboardRoute
   "/profile": typeof AppProfileRoute
   "/login": typeof GuestLoginRoute
@@ -90,6 +104,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
+  "/consent": typeof ConsentRoute
+  "/privacy": typeof PrivacyRoute
   "/dashboard": typeof AppDashboardRoute
   "/profile": typeof AppProfileRoute
   "/login": typeof GuestLoginRoute
@@ -104,6 +120,8 @@ export interface FileRoutesById {
   "/": typeof IndexRoute
   "/_app": typeof AppRouteWithChildren
   "/_guest": typeof GuestRouteWithChildren
+  "/consent": typeof ConsentRoute
+  "/privacy": typeof PrivacyRoute
   "/_app/dashboard": typeof AppDashboardRoute
   "/_app/profile": typeof AppProfileRoute
   "/_guest/login": typeof GuestLoginRoute
@@ -117,6 +135,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | "/"
+    | "/consent"
+    | "/privacy"
     | "/dashboard"
     | "/profile"
     | "/login"
@@ -128,6 +148,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
+    | "/consent"
+    | "/privacy"
     | "/dashboard"
     | "/profile"
     | "/login"
@@ -141,6 +163,8 @@ export interface FileRouteTypes {
     | "/"
     | "/_app"
     | "/_guest"
+    | "/consent"
+    | "/privacy"
     | "/_app/dashboard"
     | "/_app/profile"
     | "/_guest/login"
@@ -155,6 +179,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   GuestRoute: typeof GuestRouteWithChildren
+  ConsentRoute: typeof ConsentRoute
+  PrivacyRoute: typeof PrivacyRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -178,6 +204,20 @@ declare module "@tanstack/react-router" {
       path: ""
       fullPath: "/"
       preLoaderRoute: typeof GuestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/consent": {
+      id: "/consent"
+      path: "/consent"
+      fullPath: "/consent"
+      preLoaderRoute: typeof ConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/privacy": {
+      id: "/privacy"
+      path: "/privacy"
+      fullPath: "/privacy"
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/_app/dashboard": {
@@ -275,6 +315,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   GuestRoute: GuestRouteWithChildren,
+  ConsentRoute: ConsentRoute,
+  PrivacyRoute: PrivacyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

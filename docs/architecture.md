@@ -78,10 +78,17 @@ web ──POST /api/auth/login──► core-api ──► { accessToken } + ref
 | web → core-api | REST `/api/*` | JWT пользователя |
 | web → ai-service | REST + SSE `/ai/*` | JWT пользователя (проверка по JWKS) |
 | ai-service → core-api | REST `/internal/*` | сервисный токен `INTERNAL_API_TOKEN` |
-| core-api → ai-service | пока не нужно | — |
+| core-api → ai-service | REST `/internal/interviews/delete` при удалении аккаунта | сервисный токен `INTERNAL_API_TOKEN` |
 
-Эндпоинты `/internal/*` **не проксируются** через nginx и доступны только
-внутри docker-сети.
+Эндпоинты `/internal/*` обоих сервисов **не проксируются** через nginx
+(`/internal/` и `/ai/internal` отдают 404) и доступны только внутри docker-сети.
+
+### Удаление аккаунта
+```
+web ──DELETE /api/users/me──► core-api
+      core-api ──POST /internal/interviews/delete {interviewIds}──► ai-service   диалоги, оценки, планы
+      только при 204: core-api удаляет пользователя (каскадом собеседования, результаты, refresh-токены)
+```
 
 ## Данные
 
