@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +41,12 @@ public class InterviewController {
 	@GetMapping("/{id}")
 	public InterviewResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return interviewService.get(userId(jwt), id);
+	}
+
+	@DeleteMapping("/{id}/resume")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void deleteResume(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+		interviewService.deleteResume(userId(jwt), id);
 	}
 
 	private static UUID userId(Jwt jwt) {

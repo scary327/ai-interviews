@@ -904,6 +904,73 @@ export function useGetInterview<TData = Awaited<ReturnType<typeof getInterview>>
 
 
 /**
+ * Повторный вызов тоже возвращает 204. Резюме также удаляется автоматически, когда собеседование завершено.
+ * @summary Удалить сохранённый текст резюме собеседования
+ */
+export const deleteInterviewResume = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return coreHttp<void>(
+      {url: `/interviews/${id}/resume`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getDeleteInterviewResumeMutationKey = () => ['deleteInterviewResume'] as const;
+
+export const getDeleteInterviewResumeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInterviewResume>>, TError,DeleteInterviewResumeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteInterviewResume>>, TError,DeleteInterviewResumeMutationVariables, TContext> => {
+
+const mutationKey = getDeleteInterviewResumeMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteInterviewResume>>, DeleteInterviewResumeMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteInterviewResume(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteInterviewResumeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteInterviewResume>>>
+
+    export type DeleteInterviewResumeMutationError = ErrorType<void>
+    export type DeleteInterviewResumeMutationVariables = {id: string}
+
+    /**
+ * @summary Удалить сохранённый текст резюме собеседования
+ */
+export const useDeleteInterviewResume = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInterviewResume>>, TError,DeleteInterviewResumeMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteInterviewResume>>,
+        TError,
+        DeleteInterviewResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteInterviewResumeMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Динамика баллов по завершённым собеседованиям
  */
 export const getProgress = (
