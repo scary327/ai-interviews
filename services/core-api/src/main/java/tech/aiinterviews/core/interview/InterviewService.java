@@ -88,6 +88,13 @@ public class InterviewService {
 	}
 
 	@Transactional
+	public void deleteResume(UUID userId, UUID id) {
+		Interview interview = interviewRepository.findByIdAndUserId(id, userId)
+				.orElseThrow(InterviewService::notFound);
+		interview.clearResumeText();
+	}
+
+	@Transactional
 	public void saveResult(UUID id, InterviewResultDto dto) {
 		Interview interview = interviewRepository.findLockedById(id).orElseThrow(InterviewService::notFound);
 		if (interview.getStatus() == InterviewStatus.CREATED) {
@@ -102,6 +109,9 @@ public class InterviewService {
 			interview.getResult().update(dto);
 		}
 		interview.setStatus(InterviewStatus.FINISHED);
+
+		// резюме нужно только для плана вопросов, после завершения оно не нужно
+		interview.clearResumeText();
 	}
 
 	private static void validateCriteria(InterviewResultDto dto) {

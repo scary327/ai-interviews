@@ -95,6 +95,14 @@ public class Interview {
 		return topics;
 	}
 
+	public String getResumeText() {
+		return resumeText;
+	}
+
+	public void clearResumeText() {
+		this.resumeText = null;
+	}
+
 	public InterviewStatus getStatus() {
 		return status;
 	}

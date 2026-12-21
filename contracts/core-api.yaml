@@ -169,6 +169,19 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Interview' }
 
+  /interviews/{id}/resume:
+    delete:
+      operationId: deleteInterviewResume
+      tags: [ interviews ]
+      summary: Удалить сохранённый текст резюме собеседования
+      description: 'Повторный вызов тоже возвращает 204. Резюме также удаляется автоматически, когда собеседование завершено.'
+      security: [ { bearer: [ ] } ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: 'Резюме удалено или его уже не было' }
+        '404': { description: 'Собеседование не найдено или принадлежит другому пользователю' }
+
   /progress:
     get:
       operationId: getProgress
