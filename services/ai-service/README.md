@@ -114,6 +114,7 @@ ai-service/
 | `LLM_PROVIDER` | `fake` (по умолчанию, без сети и ключа) \| `routerai`; своя модель (`local`) — позже, ADR 0003 |
 | `ROUTERAI_API_KEY` | ключ RouterAI; обязателен при `LLM_PROVIDER=routerai` |
 | `ROUTERAI_MODEL` | по умолчанию `deepseek/deepseek-v4.1-flash`; модель должна поддерживать отключение рассуждения (`reasoning.enabled=false`) |
+| `ROUTERAI_FALLBACK_MODEL` | запасная модель RouterAI, по умолчанию `xiaomi/mimo-v2.6-flash`: используется, если основная недоступна (тайм-аут, ошибка сервера, 429, 402). Чтобы отключить, укажи то же значение, что в `ROUTERAI_MODEL`; модель должна поддерживать отключение рассуждения (`reasoning.enabled=false`) |
 | `ROUTERAI_BASE_URL` | по умолчанию `https://routerai.ru/api/v1` |
 | `DB_URL` | обязательная; Postgres, `postgresql+asyncpg://…`, схема `ai` |
 | `CORE_API_URL` | внутренний адрес core-api, по умолчанию `http://localhost:8080` |

@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     routerai_api_key: str | None = None
     routerai_base_url: str = "https://routerai.ru/api/v1"
     routerai_model: str = "deepseek/deepseek-v4.1-flash"
+    routerai_fallback_model: str = "xiaomi/mimo-v2.6-flash"
     db_url: str = Field(min_length=1)
     core_api_url: str = "http://localhost:8080"
     jwks_url: str = Field(min_length=1)
